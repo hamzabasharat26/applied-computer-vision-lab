@@ -1,0 +1,11 @@
+Flask
+Flask-Login
+Flask-SQLAlchemy
+numpy<2.0
+ultralytics
+opencv-python-headless
+reportlab
+python-dotenv
+Flask-SocketIO
+eventlet
+Authlib

@@ -1,0 +1,32 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# dependencies, builds, caches
+node_modules/
+venv/
+.venv/
+__pycache__/
+*.pyc
+dist/
+build/
+.next/
+target/
+.pytest_cache/
+.ipynb_checkpoints/
+# data, models, media
+dataset/
+weights/
+results/
+*.db
+*.sqlite3
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.bin
+*.safetensors
+*.mp4
+*.zip

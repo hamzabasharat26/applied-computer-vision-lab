@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI CV Generator</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h1>AI CV Generator</h1>
+    <form id="cv-form">
+      <input type="text" id="full_name" placeholder="Full Name" required><br>
+      <input type="text" id="phone" placeholder="Phone"><br>
+      <input type="email" id="email" placeholder="Email"><br>
+      <input type="text" id="linkedin_url" placeholder="LinkedIn"><br>
+      <input type="text" id="job_title_target" placeholder="Target Job Title"><br>
+      <input type="text" id="summary_keywords" placeholder="Summary Keywords (comma-separated)"><br><br>
+
+      <h3>Education</h3>
+      <input type="text" id="edu-degree" placeholder="Degree"><br>
+      <input type="text" id="edu-university" placeholder="University"><br>
+      <input type="text" id="edu-dates" placeholder="Years (e.g. 2020-2024)"><br><br>
+
+      <h3>Skills</h3>
+      <input type="text" id="skills-lang" placeholder="Programming Languages (comma-separated)"><br>
+      <input type="text" id="skills-frameworks" placeholder="Frameworks (comma-separated)"><br>
+      <input type="text" id="skills-tools" placeholder="Tools (comma-separated)"><br><br>
+
+      <button type="submit">Generate CV</button>
+    </form>
+
+    <div id="loader" style="display:none;">⏳ Generating CV...</div>
+    <div id="cv-output" style="display:none;"></div>
+  </div>
+
+  <script>
+    document.getElementById('cv-form').addEventListener('submit', async function(event) {
+      event.preventDefault();
+
+      const loader = document.getElementById('loader');
+      const outputContainer = document.getElementById('cv-output');
+
+      loader.style.display = 'block';
+      outputContainer.style.display = 'none';
+      outputContainer.innerHTML = '';
+
+      // --- Collect Skills ---
+      const skills = [
+        { category: "Programming Languages", list: document.getElementById('skills-lang').value.split(',').map(s => s.trim()) },
+        { category: "Frameworks", list: document.getElementById('skills-frameworks').value.split(',').map(s => s.trim()) },
+        { category: "Tools", list: document.getElementById('skills-tools').value.split(',').map(s => s.trim()) }
+      ];
+
+      // --- Collect Education ---
+      const education = [{
+        degree: document.getElementById('edu-degree').value,
+        university: document.getElementById('edu-university').value,
+        dates: document.getElementById('edu-dates').value,
+      }];
+
+      // --- Assemble data ---
+      const formData = {
+        full_name: document.getElementById('full_name').value,
+        phone: document.getElementById('phone').value,
+        email: document.getElementById('email').value,
+        linkedin_url: document.getElementById('linkedin_url').value,
+        job_title_target: document.getElementById('job_title_target').value,
+        summary_keywords: document.getElementById('summary_keywords').value.split(',').map(s => s.trim()),
+        work_experience: [], // you can extend this later with dynamic fields
+        education: education,
+        skills: skills.filter(s => s.list.length > 0 && s.list[0] !== "")
+      };
+
+      try {
+        const response = await fetch('/generate-cv', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData)
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || 'Something went wrong');
+        }
+
+        const result = await response.json();
+
+        // ✅ Use correct field name (cv_text)
+        outputContainer.innerHTML = marked.parse(result.cv_text);
+        outputContainer.style.display = 'block';
+
+      } catch (error) {
+        outputContainer.innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+        outputContainer.style.display = 'block';
+      } finally {
+        loader.style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html>
